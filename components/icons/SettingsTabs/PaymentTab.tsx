@@ -7,7 +7,12 @@ import { PlusCircle, Trash2, ChevronDown, ChevronUp } from "lucide-react";
 export default function PaymentTab() {
   const [openCardId, setOpenCardId] = useState<number | null>(null);
   const [showDialog, setShowDialog] = useState(false);
-  const [form, setForm] = useState({ name: "", type: "", number: "", country: "" });
+  const [form, setForm] = useState({
+    name: "",
+    type: "",
+    number: "",
+    country: "",
+  });
 
   const cardTypes = [
     { value: "Visa", label: "Visa" },
@@ -25,20 +30,40 @@ export default function PaymentTab() {
     code: string;
   };
 
-  const countryOptions: CountryOption[] = countryList().getData().map((c) => ({
-    value: c.value,
-    label: (
-      <span className="flex items-center gap-2 text-black">
-        <CountryFlag countryCode={c.value} svg style={{ width: "1.5em", height: "1.5em" }} />
-        <span>{c.label}</span>
-      </span>
-    ),
-    code: c.value,
-  }));
+  const countryOptions: CountryOption[] = countryList()
+    .getData()
+    .map((c) => ({
+      value: c.value,
+      label: (
+        <span className="flex items-center gap-2 text-black">
+          <CountryFlag
+            countryCode={c.value}
+            svg
+            style={{ width: "1.5em", height: "1.5em" }}
+          />
+          <span>{c.label}</span>
+        </span>
+      ),
+      code: c.value,
+    }));
 
   const [cards, setCards] = useState([
-    { id: 1, name: "Janez Novak", type: "Mastercard", number: "**** **** **** 1234", country: "SI", default: true },
-    { id: 2, name: "Ana Kovač", type: "Visa", number: "**** **** **** 5678", country: "SI", default: false },
+    {
+      id: 1,
+      name: "Janez Novak",
+      type: "Mastercard",
+      number: "**** **** **** 1234",
+      country: "SI",
+      default: true,
+    },
+    {
+      id: 2,
+      name: "Ana Kovač",
+      type: "Visa",
+      number: "**** **** **** 5678",
+      country: "SI",
+      default: false,
+    },
   ]);
 
   const handleAddCard = () => {
@@ -73,7 +98,9 @@ export default function PaymentTab() {
     onChange: () => void;
     className?: string;
   }) => (
-    <label className={`relative inline-flex items-center cursor-pointer ${className}`}>
+    <label
+      className={`relative inline-flex items-center cursor-pointer ${className}`}
+    >
       <input
         type="checkbox"
         checked={checked}
@@ -92,7 +119,9 @@ export default function PaymentTab() {
 
       <div className="space-y-6 p-6 border border-slate-200 rounded-xl">
         <div className="flex items-center justify-between">
-          <h3 className="text-lg font-semibold text-slate-800">Kreditne kartice</h3>
+          <h3 className="text-lg font-semibold text-slate-800">
+            Kreditne kartice
+          </h3>
           <button
             onClick={() => setShowDialog(true)}
             className="flex items-center gap-2 px-4 py-2 bg-[#7EAAD3] hover:bg-[#6999c2] text-white font-medium rounded-lg transition-colors text-sm"
@@ -132,78 +161,85 @@ export default function PaymentTab() {
                   className="min-[900px]:grid min-[900px]:grid-cols-[60px_1fr_1fr_1fr_1fr_50px] min-[900px]:gap-4 min-[900px]:items-center min-[900px]:p-4 flex flex-col gap-2 bg-slate-100 rounded-lg"
                 >
                   {/* Mobile layout */}
-                  
-               <div className="min-[900px]:hidden p-2 bg-slate-100 rounded-lg">
-  <div
-    className="w-full flex items-center justify-between px-2 py-2 cursor-pointer"
-    onClick={() => setOpenCardId(openCardId === card.id ? null : card.id)}
-  >
-    {/* Left side: Chevron + type + time */}
-    <div className="flex items-center gap-2">
-      <span>
-        {openCardId === card.id ? (
-          <ChevronUp className="w-5 h-5 text-slate-600" />
-        ) : (
-          <ChevronDown className="w-5 h-5 text-slate-600" />
-        )}
-      </span>
-      <div className="flex flex-col">
-        <p className="text-black font-semibold">{card.type}</p>
-        <span className="text-xs text-slate-500">{card.name}</span>
-      </div>
-    </div>
 
-    {/* Right side: Trash */}
-    <button
-      className="p-1 text-red-500 hover:text-red-700 transition-colors flex items-center gap-1 ml-auto"
-      title="Izbriši"
-      onClick={(e) => {
-        e.stopPropagation();
-        handleDelete(card.id);
-      }}
-    >
-      <Trash2 className="w-5 h-5" />
-    </button>
-  </div>
+                  <div className="min-[900px]:hidden p-2 bg-slate-100 rounded-lg">
+                    <div
+                      className="w-full flex items-center justify-between px-2 py-2 cursor-pointer"
+                      onClick={() =>
+                        setOpenCardId(openCardId === card.id ? null : card.id)
+                      }
+                    >
+                      {/* Left side: Chevron + type + time */}
+                      <div className="flex items-center gap-2">
+                        <span>
+                          <ChevronDown
+                            className={`w-5 h-5 text-slate-600 transition-transform duration-300 ${
+                              openCardId === card.id ? "rotate-180" : ""
+                            }`}
+                          />
+                        </span>
+                        <div className="flex flex-col">
+                          <p className="text-black font-semibold">
+                            {card.type}
+                          </p>
+                          <span className="text-xs text-slate-500">
+                            {card.name}
+                          </span>
+                        </div>
+                      </div>
 
-  {/* Expanded details */}
-  {openCardId === card.id && (
-    <div className="pt-2 space-y-2 border-t border-slate-200 mt-2 px-2 pb-2">
-  <div className="grid grid-cols-2 justify-items-center text-sm items-center">
-    <span className="text-slate-500">ID:</span>
-    <span className="text-black">{card.id}</span>
-  </div>
+                      {/* Right side: Trash */}
+                      <button
+                        className="p-1 text-red-500 hover:text-red-700 transition-colors flex items-center gap-1 ml-auto"
+                        title="Izbriši"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleDelete(card.id);
+                        }}
+                      >
+                        <Trash2 className="w-5 h-5" />
+                      </button>
+                    </div>
 
-  <div className="grid grid-cols-2 justify-items-center text-sm items-center">
-    <span className="text-slate-500">Ime imetnika:</span>
-    <span className="text-black">{card.name}</span>
-  </div>
+                    {/* Expanded details */}
+                    {openCardId === card.id && (
+                      <div className="pt-2 space-y-2 border-t border-slate-200 mt-2 px-2 pb-2">
+                        <div className="grid grid-cols-2 justify-items-center text-sm items-center">
+                          <span className="text-slate-500">ID:</span>
+                          <span className="text-black">{card.id}</span>
+                        </div>
 
-  <div className="grid grid-cols-2 justify-items-center text-sm items-center">
-    <span className="text-slate-500">Vrsta kartice:</span>
-    <span className="text-black">{card.type}</span>
-  </div>
+                        <div className="grid grid-cols-2 justify-items-center text-sm items-center">
+                          <span className="text-slate-500">Ime imetnika:</span>
+                          <span className="text-black">{card.name}</span>
+                        </div>
 
-  <div className="grid grid-cols-2 justify-items-center text-sm items-center">
-    <span className="text-slate-500">Številka:</span>
-    <span className="text-black">{card.number}</span>
-  </div>
+                        <div className="grid grid-cols-2 justify-items-center text-sm items-center">
+                          <span className="text-slate-500">Vrsta kartice:</span>
+                          <span className="text-black">{card.type}</span>
+                        </div>
 
-  <div className="grid grid-cols-2 justify-items-center text-sm items-center">
-    <span className="text-slate-500">Država:</span>
-    <div className="flex items-center gap-2">
-      <CountryFlag
-        countryCode={card.country}
-        svg
-        style={{ width: "1.2em", height: "1.2em" }}
-      />
-      <span className="text-xs text-slate-600">{card.country}</span>
-    </div>
-  </div>
-</div>
+                        <div className="grid grid-cols-2 justify-items-center text-sm items-center">
+                          <span className="text-slate-500">Številka:</span>
+                          <span className="text-black">{card.number}</span>
+                        </div>
 
-  )}
-</div>
+                        <div className="grid grid-cols-2 justify-items-center text-sm items-center">
+                          <span className="text-slate-500">Država:</span>
+                          <div className="flex items-center gap-2">
+                            <CountryFlag
+                              countryCode={card.country}
+                              svg
+                              style={{ width: "1.2em", height: "1.2em" }}
+                            />
+                            <span className="text-xs text-slate-600">
+                              {card.country}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
 
                   {/* <div className="min-[900px]:hidden  bg-white border border-slate-200 rounded-lg shadow-sm">
                     <div
@@ -261,12 +297,23 @@ export default function PaymentTab() {
 
                   {/* Desktop layout */}
                   <div className="hidden min-[900px]:flex justify-center items-center ml-3">
-                    <DefaultCheckbox checked={card.default} onChange={() => handleSetDefault(card.id)} />
+                    <DefaultCheckbox
+                      checked={card.default}
+                      onChange={() => handleSetDefault(card.id)}
+                    />
                   </div>
-                  <p className="hidden min-[900px]:block text-sm text-black truncate text-center ml-7">{card.name}</p>
-                  <p className="hidden min-[900px]:block text-sm text-black truncate text-center ml-2">{card.type}</p>
-                  <p className="hidden min-[900px]:block text-sm text-black truncate text-center">{card.number}</p>
-                  <p className="hidden min-[900px]:block text-sm text-black truncate text-center mr-5">{card.country}</p>
+                  <p className="hidden min-[900px]:block text-sm text-black truncate text-center ml-7">
+                    {card.name}
+                  </p>
+                  <p className="hidden min-[900px]:block text-sm text-black truncate text-center ml-2">
+                    {card.type}
+                  </p>
+                  <p className="hidden min-[900px]:block text-sm text-black truncate text-center">
+                    {card.number}
+                  </p>
+                  <p className="hidden min-[900px]:block text-sm text-black truncate text-center mr-5">
+                    {card.country}
+                  </p>
                   <div className="hidden min-[900px]:flex justify-center mr-3">
                     <button
                       className="p-1 text-red-500 hover:text-red-700 transition-colors flex items-center gap-1"
@@ -284,7 +331,7 @@ export default function PaymentTab() {
 
         {/* Add Card Dialog */}
         {showDialog && (
-          <div 
+          <div
             className="fixed inset-0 z-50 flex items-center justify-center backdrop-blur-sm"
             onClick={(e) => {
               if (e.target === e.currentTarget) {
@@ -300,7 +347,9 @@ export default function PaymentTab() {
               >
                 ×
               </button>
-              <h3 className="text-lg font-semibold text-slate-900 mb-4 pr-8">Nova kartica</h3>
+              <h3 className="text-lg font-semibold text-slate-900 mb-4 pr-8">
+                Nova kartica
+              </h3>
               <div className="flex flex-col gap-3">
                 <input
                   type="text"
@@ -318,7 +367,7 @@ export default function PaymentTab() {
                     Izberi vrsto kartice
                   </option>
                   {cardTypes.map((t) => (
-                    <option key={t.value} value={t.value} >
+                    <option key={t.value} value={t.value}>
                       {t.label}
                     </option>
                   ))}
@@ -332,8 +381,13 @@ export default function PaymentTab() {
                 />
                 <Select
                   options={countryOptions}
-                  value={countryOptions.find((opt) => opt.value === form.country) || null}
-                  onChange={(opt) => setForm({ ...form, country: opt ? opt.value : "" })}
+                  value={
+                    countryOptions.find((opt) => opt.value === form.country) ||
+                    null
+                  }
+                  onChange={(opt) =>
+                    setForm({ ...form, country: opt ? opt.value : "" })
+                  }
                   placeholder="Izberi državo"
                   classNamePrefix="react-select"
                   styles={{
@@ -358,7 +412,9 @@ export default function PaymentTab() {
                 <button
                   className="px-4 py-2 bg-[#7EAAD3] text-white rounded-lg hover:bg-[#6999c2] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                   onClick={handleAddCard}
-                  disabled={!form.name || !form.type || !form.number || !form.country}
+                  disabled={
+                    !form.name || !form.type || !form.number || !form.country
+                  }
                 >
                   Shrani
                 </button>
