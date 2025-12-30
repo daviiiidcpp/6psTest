@@ -159,9 +159,7 @@ export default function GroupTab() {
   };
 
   const handleRoleChange = (memberId: string, newRole: Role) => {
-    useGroupStore
-      .getState()
-      .updateMemberRole(memberId, newRole, currentUserRole);
+    useGroupStore.getState().updateMemberRole(memberId, newRole);
   };
 
   return (

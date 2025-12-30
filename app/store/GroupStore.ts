@@ -44,9 +44,30 @@ export const useGroupStore = create<GroupState>((set) => ({
     set((state) => ({ members: state.members.filter((m) => m.id !== memberId) })),
   setCurrentUserRole: (role) => set({ currentUserRole: role }),
 
-  // ✅ Update member role
-  updateMemberRole: (memberId, newRole) =>
-    set((state) => ({
-      members: state.members.map((m) => (m.id === memberId ? { ...m, role: newRole } : m)),
-    })),
+  // ✅ Update member role (now only 2 args)
+  updateMemberRole: (
+    memberId: string,
+    newRole: "owner" | "admin" | "member"
+  ) =>
+    set((state) => {
+      const member = state.members.find((m) => m.id === memberId);
+      if (!member) return {};
+      const currentUserRole = state.currentUserRole;
+
+      // Prevent downgrading owners if current user is not owner
+      if (member.role === "owner" && currentUserRole !== "owner") return {};
+
+      // Admins can only change members
+      if (currentUserRole === "admin" && member.role !== "member") return {};
+
+      // Optionally prevent anyone from upgrading to owner except owner
+      if (newRole === "owner" && currentUserRole !== "owner") return {};
+
+      return {
+        members: state.members.map((m) =>
+          m.id === memberId ? { ...m, role: newRole } : m
+        ),
+      };
+    }),
+
 }));
