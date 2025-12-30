@@ -106,12 +106,12 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="h-screen min-w-[400px] bg-gradient-to-br from-slate-100 via-blue-50 to-indigo-100 p-4 sm:p-6 relative overflow-visible">
+    <div className="h-screen bg-gradient-to-br from-slate-100 via-blue-50 to-indigo-100 p-4 sm:p-6 relative overflow-hidden min-w-0">
       <div className="absolute inset-0 bg-white/30 backdrop-blur-3xl -z-10"></div>
-      <div className="relative w-full h-full px-2 sm:px-4 min-[800px]:px-12">
+      <div className="relative w-full h-full px-2 sm:px-4 min-[800px]:px-12 flex flex-col">
         {/* Mobile Menu */}
         <div
-          className={`flex min-[800px]:hidden bg-white/80 backdrop-blur-lg rounded-2xl shadow-xl border border-white/20 p-4 mb-4 flex-col gap-2 w-full ${
+          className={`flex min-[800px]:hidden bg-white/80 backdrop-blur-lg rounded-2xl shadow-xl border border-white/20 p-4 mb-4 flex-col gap-2 w-full flex-shrink-0 ${
             !showMenu ? "hidden" : ""
           }`}
         >
@@ -123,7 +123,7 @@ export default function SettingsPage() {
         </div>
 
         {/* Horizontal Menu */}
-        <div className="hidden min-[800px]:flex min-[1301px]:hidden bg-white/80 backdrop-blur-lg rounded-2xl shadow-xl border border-white/20 p-4 mb-4 flex-row items-center justify-between w-full">
+        <div className="hidden min-[800px]:flex min-[1301px]:hidden bg-white/80 backdrop-blur-lg rounded-2xl shadow-xl border border-white/20 p-4 mb-4 flex-row items-center justify-between w-full flex-shrink-0">
           <div className="flex w-full gap-2">
             {menuItems.map(renderMenuButton)}
           </div>
@@ -133,9 +133,9 @@ export default function SettingsPage() {
           </button>
         </div>
 
-        <div className="flex flex-col min-[1301px]:flex-row gap-4 sm:gap-6 items-start h-full">
+        <div className="flex flex-col min-[1301px]:flex-row gap-4 sm:gap-6 items-start flex-1 min-h-0">
           {/* Vertical Sidebar Menu */}
-          <div className="hidden min-[1301px]:flex w-1/5 min-w-[200px] max-w-[250px] h-full flex-col bg-white/80 backdrop-blur-lg rounded-2xl shadow-xl border border-white/20 p-4 overflow-y-auto">
+          <div className="hidden min-[1301px]:flex w-1/5 min-w-[200px] max-w-[250px] h-full flex-col bg-white/80 backdrop-blur-lg rounded-2xl shadow-xl border border-white/20 p-4 flex-shrink-0">
             <nav className="flex flex-col justify-between h-full">
               <div className="flex flex-col gap-1 space-y-1">
                 {menuItems.map(renderMenuButton)}
@@ -149,19 +149,19 @@ export default function SettingsPage() {
 
           {/* Right Content */}
           <div
-            className={`flex-1 w-full min-w-0 h-full ${
-              showMenu ? "hidden min-[800px]:block" : ""
+            className={`flex-1 w-full min-w-0 h-full flex flex-col ${
+              showMenu ? "hidden min-[800px]:flex" : "flex"
             }`}
           >
             <button
               onClick={handleBack}
-              className="flex min-[800px]:hidden items-center gap-2 mb-4 px-3 py-2 text-slate-700 hover:text-slate-900 transition-colors"
+              className="flex min-[800px]:hidden items-center gap-2 mb-4 px-3 py-2 text-slate-700 hover:text-slate-900 transition-colors flex-shrink-0"
             >
               <ArrowLeft className="w-5 h-5" />
               <span className="font-medium">{getActiveTabLabel()}</span>
             </button>
 
-            <div className="bg-white rounded-2xl shadow-sm border border-slate-200 h-full flex flex-col">
+            <div className="bg-white rounded-2xl shadow-sm border border-slate-200 flex flex-col flex-1 min-h-0">
               <div className="p-4 sm:p-8 flex-1 overflow-y-auto overflow-x-hidden">
                 {activeTab === "profile" && <ProfileTab />}
 
@@ -213,7 +213,7 @@ export default function SettingsPage() {
                 {activeTab === "receits" && <ReceitsTab />}
               </div>
 
-              <div className="px-8 py-6 border-t border-slate-200 bg-white rounded-b-2xl flex-shrink-0">
+              <div className="px-4 sm:px-8 py-4 sm:py-6 border-t border-slate-200 bg-white rounded-b-2xl flex-shrink-0">
                 <div className="flex justify-end gap-3">
                   <button
                     onClick={handleSave}
