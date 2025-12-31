@@ -282,11 +282,8 @@ export default function ProfileTab() {
                 onChange={handleChange}
                 onBlur={() => handleBlur("email")}
                 required
-                className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all bg-[#F4F4F4] text-[#A3A3A3] ${
-                  touched.email && !formData.email.trim()
-                    ? "border-red-500"
-                    : "border-slate-300"
-                }`}
+                readOnly
+                className={`w-full px-4 py-3 border rounded-lg  outline-none transition-all bg-[#F4F4F4] text-[#A3A3A3] read-only `}
                 placeholder="Vnesite email"
               />
               {touched.email && !formData.email.trim() && (

@@ -311,9 +311,14 @@ export default function PaymentTab() {
                   <p className="hidden min-[900px]:block text-sm text-black truncate text-center">
                     {card.number}
                   </p>
-                  <p className="hidden min-[900px]:block text-sm text-black truncate text-center mr-5">
-                    {card.country}
-                  </p>
+                  <div className="hidden min-[900px]:flex items-center justify-center text-sm text-black truncate text-center mr-5 gap-2">
+                    <CountryFlag
+                      countryCode={card.country}
+                      svg
+                      style={{ width: "1.2em", height: "1.2em" }}
+                    />
+                    <span>{card.country}</span>
+                  </div>
                   <div className="hidden min-[900px]:flex justify-center mr-3">
                     <button
                       className="p-1 text-red-500 hover:text-red-700 transition-colors flex items-center gap-1"
