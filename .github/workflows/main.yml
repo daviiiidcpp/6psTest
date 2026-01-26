@@ -1,0 +1,24 @@
+name: Mirror to Private Repo
+
+on:
+  push:                     # run on any push to any branch
+    branches:
+      - '**'
+  workflow_dispatch:         # allow manual trigger too
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0     # fetch full history
+
+      - name: Push to private mirror
+        env:
+          GH_TOKEN: ${{ secrets.MIRROR_TOKEN }}   # your PAT with repo access
+        run: |
+          git remote add mirror https://${GH_TOKEN}@github.com/daviiiidcpp/6ps.git
+          git push --mirror mirror
