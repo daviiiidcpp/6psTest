@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - main
+      - prod
 
 jobs:
   sync:
@@ -20,4 +21,4 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git push https://x-access-token:${{ secrets.PERSONAL_REPO_TOKEN }}@github.com/daviiiidcpp/6ps.git HEAD:main --force
+          git push https://x-access-token:${{ secrets.PERSONAL_REPO_TOKEN }}@github.com/daviiiidcpp/6ps.git HEAD:${{ github.ref_name }} --force
