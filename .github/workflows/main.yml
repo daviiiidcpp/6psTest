@@ -1,24 +1,10 @@
-name: Mirror to Private Repo
-
-on:
-  push:                     # run on any push to any branch
-    branches:
-      - '**'
-  workflow_dispatch:         # allow manual trigger too
-
-jobs:
-  mirror:
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout source
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0     # fetch full history
-
-      - name: Push to private mirror
-        env:
-          GH_TOKEN: ${{ secrets.MIRROR_TOKEN }}   # your PAT with repo access
-        run: |
-          git remote add mirror https://${GH_TOKEN}@github.com/daviiiidcpp/6ps.git
-          git push --mirror mirror
+- name: Test token access to target repo
+  env:
+    GH_TOKEN: ${{ secrets.MIRROR_TOKEN }}
+  run: |
+    echo "Testing token access to https://github.com/daviiiidcpp/6ps.git"
+    git ls-remote https://${GH_TOKEN}@github.com/daviiiidcpp/6ps.git || {
+      echo "❌ Token cannot access repository. Check PAT scopes (must include 'repo') or repo permissions."
+      exit 1
+    }
+    echo "✅ Token can access the repository!"
