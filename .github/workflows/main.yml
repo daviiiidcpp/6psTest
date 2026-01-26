@@ -14,8 +14,10 @@ jobs:
         uses: actions/checkout@v3
         with:
           fetch-depth: 0
+          token: ${{ secrets.PERSONAL_REPO_TOKEN }}
           
       - name: Push to personal repo
         run: |
-          git remote add personal https://${{ secrets.PERSONAL_REPO_TOKEN }}@github.com/daviiiidcpp/6ps.git
-          git push personal main:main --force
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git push https://x-access-token:${{ secrets.PERSONAL_REPO_TOKEN }}@github.com/daviiiidcpp/6ps.git HEAD:main --force
