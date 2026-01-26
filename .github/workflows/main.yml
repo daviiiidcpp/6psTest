@@ -19,5 +19,5 @@ jobs:
         env:
           PERSONAL_TOKEN: ${{ secrets.PERSONAL_REPO_TOKEN }}
         run: |
-          git remote add personal https://x-access-token:${PERSONAL_TOKEN}@github.com/your-username/your-personal-repo.git
+          git remote add personal https://x-access-token:${PERSONAL_TOKEN}@github.com/daviiiidcpp/6ps.git
           git push personal main:main --force
