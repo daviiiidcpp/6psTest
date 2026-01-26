@@ -1,39 +1,23 @@
-name: Mirror to Private Repo
+# .github/workflows/sync-to-personal.yml
+name: Sync to Personal Repo
 
 on:
   push:
     branches:
-      - '**'        # run on push to any branch
-  workflow_dispatch: # allow manual trigger
+      - main  # or master, or whatever branch you want to sync
 
 jobs:
-  mirror:
+  sync:
     runs-on: ubuntu-latest
-
     steps:
-      # 1️⃣ Checkout source repository
-      - name: Checkout source
-        uses: actions/checkout@v4
+      - name: Checkout org repo
+        uses: actions/checkout@v3
         with:
-          fetch-depth: 0   # get full history for mirroring
-
-      # 2️⃣ Verify that token can access destination repo
-      - name: Test token access to target repo
+          fetch-depth: 0
+          
+      - name: Push to personal repo
         env:
-          GH_TOKEN: ${{ secrets.MIRROR_TOKEN }}
+          PERSONAL_TOKEN: ${{ secrets.PERSONAL_REPO_TOKEN }}
         run: |
-          echo "Testing token access to https://github.com/daviiiidcpp/6ps.git"
-          if git ls-remote https://${GH_TOKEN}@github.com/daviiiidcpp/6ps.git; then
-            echo "✅ Token can access the repository!"
-          else
-            echo "❌ Token cannot access repository. Check PAT scopes (must include 'repo') and that it has write access."
-            exit 1
-          fi
-
-      # 3️⃣ Push full mirror (all branches, tags, etc.)
-      - name: Push to private mirror
-        env:
-          GH_TOKEN: ${{ secrets.MIRROR_TOKEN }}
-        run: |
-          git remote add mirror https://${GH_TOKEN}@github.com/daviiiidcpp/6ps.git
-          git push --mirror mirror
+          git remote add personal https://x-access-token:${PERSONAL_TOKEN}@github.com/your-username/your-personal-repo.git
+          git push personal main:main --force
