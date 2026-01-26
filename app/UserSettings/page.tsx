@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect } from "react";
 import { useUserStore } from "@/app/store/UserStore";
+import { useLogto } from "@logto/react";
 import {
   LogOut,
   User,
@@ -21,11 +22,18 @@ import ReceitsTab from "@/components/icons/SettingsTabs/ReceitsTab";
 export default function SettingsPage() {
   const [activeTab, setActiveTab] = useState("profile");
   const [showMenu, setShowMenu] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
   const subscription = useUserStore((state) => state.formData.subscription);
+  const formData = useUserStore((state) => state.formData);
+  const { signOut } = useLogto();
 
   const updateMultipleFields = useUserStore(
-    (state) => state.updateMultipleFields
+    (state) => state.updateMultipleFields,
   );
+
+  const handleSignOut = () => {
+    signOut(window.location.origin);
+  };
 
   useEffect(() => {
     async function fetchUser() {
@@ -37,14 +45,14 @@ export default function SettingsPage() {
             username: data.username || "",
             email: data.primaryEmail || "",
             fullName: data.name || "",
-            firstName: data.customData.firstName || "",
-            lastName: data.customData.lastName || "",
-            address: data.customData.address || "",
+            firstName: data.customData?.firstName || "",
+            lastName: data.customData?.lastName || "",
+            address: data.customData?.address || "",
             phone: data.primaryPhone || "",
             bio: data.bio || "",
             profilePicture: data.avatar || null,
-            subscription: data.customData.subscription || "Free",
-            groupRole: data.customData.groupRole || "owner",
+            subscription: data.customData?.subscription || "Free",
+            groupRole: data.customData?.groupRole || "owner",
           });
         }
       } catch (err) {
@@ -52,7 +60,8 @@ export default function SettingsPage() {
       }
     }
     fetchUser();
-  }, [updateMultipleFields]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const menuItems = [
     { id: "profile", label: "Uporabnik", icon: User },
@@ -74,8 +83,41 @@ export default function SettingsPage() {
     return item?.label || "";
   };
 
-  const handleSave = () => {
-    // Save logic
+  const handleSave = async () => {
+    setIsSaving(true);
+    try {
+      const response = await fetch("/api/user?id=qvcr5a3pkxza", {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          username: formData.username,
+          email: formData.email,
+          fullName: formData.fullName,
+          firstName: formData.firstName,
+          lastName: formData.lastName,
+          address: formData.address,
+          phone: formData.phone,
+          avatar: formData.profilePicture,
+          subscription: formData.subscription,
+          groupRole: formData.groupRole,
+        }),
+      });
+
+      if (!response.ok) {
+        const error = await response.json();
+        alert(`Error saving: ${error.error || "Failed to save changes"}`);
+        return;
+      }
+
+      alert("Spremembe uspešno shranjene!"); // "Changes saved successfully" in Slovenian
+    } catch (error) {
+      console.error("Error saving user:", error);
+      alert("Napaka pri shranjevanju. Poskusite znova."); // "Error saving. Try again." in Slovenian
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   // Helper for rendering menu buttons consistently
@@ -116,7 +158,10 @@ export default function SettingsPage() {
           }`}
         >
           {menuItems.map(renderMenuButton)}
-          <button className="flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 text-red-600 hover:bg-red-50 w-full">
+          <button
+            onClick={handleSignOut}
+            className="flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 text-red-600 hover:bg-red-50 w-full"
+          >
             <LogOut className="w-5 h-5" />
             <span className="font-medium text-base">Odjavi se</span>
           </button>
@@ -127,7 +172,10 @@ export default function SettingsPage() {
           <div className="flex w-full gap-2">
             {menuItems.map(renderMenuButton)}
           </div>
-          <button className="px-6 py-2.5 border-red-500 text-red-600 font-medium rounded-lg hover:bg-red-50 hover:text-red-700 transition-colors duration-200 flex items-center gap-2 ml-4">
+          <button
+            onClick={handleSignOut}
+            className="px-6 py-2.5 border-red-500 text-red-600 font-medium rounded-lg hover:bg-red-50 hover:text-red-700 transition-colors duration-200 flex items-center gap-2 ml-4"
+          >
             <LogOut className="w-5 h-5" />
             Odjavi se
           </button>
@@ -140,7 +188,10 @@ export default function SettingsPage() {
               <div className="flex flex-col gap-1 space-y-1">
                 {menuItems.map(renderMenuButton)}
               </div>
-              <button className="px-6 py-2.5 border-red-500 text-red-600 font-medium rounded-lg hover:bg-red-50 hover:text-red-700 transition-colors duration-200 flex items-center gap-2 mt-4 justify-center">
+              <button
+                onClick={handleSignOut}
+                className="px-6 py-2.5 border-red-500 text-red-600 font-medium rounded-lg hover:bg-red-50 hover:text-red-700 transition-colors duration-200 flex items-center gap-2 mt-4 justify-center"
+              >
                 <LogOut className="w-5 h-5" />
                 Odjavi se
               </button>

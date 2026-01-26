@@ -5,6 +5,7 @@ import { useUserStore } from "@/app/store/UserStore"; // Adjust path as needed
 
 export default function ProfileTab() {
   const { formData, updateFormData } = useUserStore();
+  const userId = "qvcr5a3pkxza"; // TODO: Get from auth session
 
   const [touched, setTouched] = useState({
     username: false,
@@ -31,12 +32,36 @@ export default function ProfileTab() {
       reader.readAsDataURL(file);
     }
   };
-  const handleSavePhoto = () => {
-    if (previewUrl) {
-      updateFormData("profilePicture", previewUrl);
+
+  const handleSavePhoto = async () => {
+    if (!selectedFile) return;
+
+    try {
+      const formData = new FormData();
+      formData.append("avatar", selectedFile);
+      formData.append("userId", userId);
+
+      const response = await fetch("/api/upload-avatar", {
+        method: "POST",
+        body: formData,
+      });
+
+      if (!response.ok) {
+        const error = await response.json();
+        alert(`Error: ${error.error || "Failed to upload avatar"}`);
+        return;
+      }
+
+      const data = await response.json();
+      console.log("Avatar uploaded, URL:", data.url);
+      updateFormData("profilePicture", data.url);
+      closeDialog();
+    } catch (error) {
+      console.error("Error uploading avatar:", error);
+      alert("Failed to upload avatar. Please try again.");
     }
-    closeDialog();
   };
+
   const handleRemovePicture = () => {
     updateFormData("profilePicture", "");
   };
@@ -81,7 +106,7 @@ export default function ProfileTab() {
   };
 
   const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
   ) => {
     const { name, value } = e.target;
     updateFormData(name as keyof typeof formData, value);
@@ -163,6 +188,7 @@ export default function ProfileTab() {
           >
             {formData.profilePicture ? (
               <img
+                key={formData.profilePicture}
                 src={formData.profilePicture}
                 alt="Profile"
                 className="w-full h-full object-cover"
