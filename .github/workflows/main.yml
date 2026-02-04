@@ -1,9 +1,8 @@
 name: Sync to personal repo
-
 on:
   push:
     branches:
-      - main  # or whichever branch you want to sync
+      - main
 
 jobs:
   sync:
@@ -13,12 +12,14 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
-
+          
       - name: Push to personal repo
         env:
           TOKEN: ${{ secrets.PERSONAL_TOKEN }}
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          
+          # Use token directly in URL without username prefix
           git remote add personal https://${TOKEN}@github.com/daviiiidcpp/6psTest.git
           git push personal main --force
