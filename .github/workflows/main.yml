@@ -1,32 +1,22 @@
-# .github/workflows/sync-to-personal.yml
-name: Sync to Personal Repo
+name: Sync to personal repo
 
 on:
   push:
     branches:
-      - main
-      - prod
+      - main  # or whichever branch you want to sync
 
 jobs:
   sync:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout org repo
-        uses: actions/checkout@v3
+      - name: Checkout organization repo
+        uses: actions/checkout@v4
         with:
           fetch-depth: 0
-          ref: ${{ github.ref }}
-          token: ${{ secrets.PERSONAL_REPO_TOKEN }}
-          
-      - name: Debug - Show current branch
-        run: |
-          echo "Current branch: $(git branch --show-current)"
-          echo "Current ref: ${{ github.ref }}"
-          echo "Ref name: ${{ github.ref_name }}"
-          git branch -a
-          
+
       - name: Push to personal repo
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git push https://x-access-token:${{ secrets.PERSONAL_REPO_TOKEN }}@github.com/daviiiidcpp/6ps.git ${{ github.ref_name }}:${{ github.ref_name }} --force
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git remote add personal https://daviiiidcpp:${{ secrets.PERSONAL_TOKEN }}@github.com/daviiiidcpp/6psTest.git
+          git push personal main --force
